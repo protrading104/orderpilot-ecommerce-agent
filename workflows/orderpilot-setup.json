@@ -1,0 +1,16 @@
+{
+  "name": "OrderPilot — Setup (run once)",
+  "nodes": [
+    {"id":"op-setup-1","name":"Run setup","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},
+    {"id":"op-setup-2","name":"Create orders spreadsheet","type":"n8n-nodes-base.googleSheets","typeVersion":4.7,"position":[224,0],"parameters":{"resource":"spreadsheet","operation":"create","title":"OrderPilot — Orders","sheetsUi":{"sheetValues":[{"title":"Orders"}]}}},
+    {"id":"op-setup-3","name":"Seed demo orders","type":"n8n-nodes-base.code","typeVersion":2,"position":[448,0],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const rows = [\n  { order_id: 'NG-10241', customer_name: 'Anna Visser', email: 'anna.v@mail.example', date: '2026-12-10', items: 'Trekking poles Carbon Pro x2', total_eur: 89.90, status: 'delivered', carrier: 'DHL', tracking: 'DHL-77612309', delivery_eta: '2026-12-13', notes: '' },\n  { order_id: 'NG-10242', customer_name: 'Lukas Meyer', email: 'lukas.m@mail.example', date: '2026-12-11', items: 'Tent Nordic Fjell 2', total_eur: 349.00, status: 'in_transit', carrier: 'DPD', tracking: 'DPD-55120987', delivery_eta: '2026-12-19', notes: '' },\n  { order_id: 'NG-10243', customer_name: 'Sofia Rossi', email: 'sofia.r@mail.example', date: '2026-12-12', items: 'Hiking boots Alta GTX 42', total_eur: 159.95, status: 'processing', carrier: '', tracking: '', delivery_eta: '', notes: 'awaiting warehouse pick' },\n  { order_id: 'NG-10244', customer_name: 'Jan Novak', email: 'jan.n@mail.example', date: '2026-12-05', items: 'Backpack Nordic 65L', total_eur: 189.00, status: 'delivered', carrier: 'DHL', tracking: 'DHL-77598811', delivery_eta: '2026-12-09', notes: 'customer asked about warranty' },\n  { order_id: 'NG-10245', customer_name: 'Emma Berg', email: 'emma.b@mail.example', date: '2026-12-13', items: 'Sleeping bag Polar -15C', total_eur: 219.50, status: 'cancelled', carrier: '', tracking: '', delivery_eta: '', notes: 'payment failed' },\n  { order_id: 'NG-10246', customer_name: 'Pierre Dubois', email: 'pierre.d@mail.example', date: '2026-12-14', items: 'Headlamp X400; Gas stove Mini', total_eur: 74.80, status: 'in_transit', carrier: 'UPS', tracking: '1Z999AA10123456784', delivery_eta: '2026-12-18', notes: 'gift wrap' }\n];\nreturn rows.map((r) => ({ json: r }));"}},
+    {"id":"op-setup-4","name":"Append orders","type":"n8n-nodes-base.googleSheets","typeVersion":4.7,"position":[672,0],"parameters":{"resource":"sheet","operation":"append","documentId":{"__rl":true,"mode":"id","value":"={{ $('Create orders spreadsheet').first().json.spreadsheetId }}"},"sheetName":{"__rl":true,"mode":"name","value":"Orders"},"columns":{"mappingMode":"autoMapInputData","value":{},"schema":[]}}}
+  ],
+  "connections": {
+    "Run setup": {"main": [[{"node": "Create orders spreadsheet", "type": "main", "index": 0}]]},
+    "Create orders spreadsheet": {"main": [[{"node": "Seed demo orders", "type": "main", "index": 0}]]},
+    "Seed demo orders": {"main": [[{"node": "Append orders", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}

@@ -1,0 +1,28 @@
+{
+  "name": "OrderPilot — E-commerce Support Agent (Telegram)",
+  "nodes": [
+    {"id":"03d7f7c9-bf35-4ea3-8039-cc9d8cf8aa38","name":"Customer message","type":"n8n-nodes-base.telegramTrigger","typeVersion":1.5,"position":[224,208],"parameters":{"updates":["message"]}},
+    {"id":"51a6cb82-993c-4896-8b7c-739d8126bafd","name":"Normalize input","type":"n8n-nodes-base.set","typeVersion":3.4,"position":[448,112],"parameters":{"mode":"manual","includeOtherFields":false,"assignments":{"assignments":[{"id":"n1","name":"question","value":"={{ $json.message.text }}","type":"string"},{"id":"n2","name":"chatId","value":"={{ $json.message.chat.id }}","type":"string"},{"id":"n3","name":"userName","value":"={{ $json.message.from.first_name || \"\" }}","type":"string"}]}}},
+    {"id":"6a72d058-2fe5-463e-b25a-ed750dbd174b","name":"OrderPilot Agent","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":3.1,"position":[800,112],"parameters":{"promptType":"define","text":"={{ $json.question }}","options":{"systemMessage":"=You are Max, the order-support agent of NordicGear, an EU outdoor-gear store. When a customer asks about an order, find the order id (format NG-#####) in their message and ALWAYS call find_order — never invent order data. Report status in plain words: processing (packing at warehouse), in_transit (give carrier, tracking number and ETA), delivered (give delivery date), cancelled (explain the note). If the customer asks for a refund, return or cancellation, or is upset, or find_order returns nothing for their id: call escalate_to_manager with a one-line summary, then tell the customer a manager will follow up today. Refund policy: delivered orders can be returned within 30 days. Reply in the customer language, short and friendly (2-4 sentences). Customer name: {{ $json.userName }}. Today: {{ $now.format(\"yyyy-MM-dd\") }}.","maxIterations":6,"enableStreaming":false}}},
+    {"id":"bd039101-6add-44a8-83d3-ffc3de34b7e1","name":"Gemini Chat Model","type":"@n8n/n8n-nodes-langchain.lmChatGoogleGemini","typeVersion":1.2,"position":[672,336],"parameters":{"modelName":"models/gemini-2.5-flash","options":{"temperature":0.2,"maxOutputTokens":1024}}},
+    {"id":"0fccf542-d444-47b4-8b4c-8b020c38548a","name":"Chat Memory","type":"@n8n/n8n-nodes-langchain.memoryBufferWindow","typeVersion":1.4,"position":[800,336],"parameters":{"sessionIdType":"customKey","sessionKey":"={{ $('Normalize input').item.json.chatId }}","contextWindowLength":10}},
+    {"id":"b9953240-3ca3-441e-a478-4a8cc001aaea","name":"find_order","type":"n8n-nodes-base.googleSheetsTool","typeVersion":4.7,"position":[928,336],"parameters":{"resource":"sheet","operation":"read","documentId":{"__rl":true,"mode":"list","value":"","cachedResultName":"OrderPilot — Orders (run Setup, then pick your spreadsheet)"},"sheetName":{"__rl":true,"mode":"name","value":"Orders"},"filtersUI":{"values":[{"lookupColumn":"order_id","lookupValue":"={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_id', 'The order id the customer mentions, e.g. NG-10242') }}"}]}}},
+    {"id":"ab85b732-0886-4452-abea-90dd5c1b17fc","name":"escalate_to_manager","type":"n8n-nodes-base.telegramTool","typeVersion":1.3,"position":[1056,336],"parameters":{"resource":"message","operation":"sendMessage","chatId":"YOUR_TELEGRAM_CHAT_ID","text":"={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('summary', 'One-line summary for the human manager: customer name, order id and what they ask (refund, cancellation, complaint or anything the data cannot answer)') }}","additionalFields":{"appendAttribution":false}}},
+    {"id":"03b04c5c-a788-4196-9c49-4bd89e828f42","name":"Reply to customer","type":"n8n-nodes-base.telegram","typeVersion":1.3,"position":[1264,112],"parameters":{"resource":"message","operation":"sendMessage","chatId":"={{ $('Normalize input').item.json.chatId }}","text":"={{ $json.output }}","additionalFields":{"appendAttribution":false}}},
+    {"id":"6a54f1f2-0243-43e3-8a03-f21092a1d072","name":"Manual test run","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,16],"parameters":{}},
+    {"id":"a3a60e82-081c-4689-9a0a-6b075fc56309","name":"Simulate customer message","type":"n8n-nodes-base.set","typeVersion":3.4,"position":[224,16],"parameters":{"mode":"manual","includeOtherFields":false,"assignments":{"assignments":[{"id":"s1","name":"message","value":{"text":"Hi, it's Lukas Meyer. Where is my order NG-10242? When will it arrive?","chat":{"id":123456789},"from":{"first_name":"Lukas"}},"type":"object"}]}}}
+  ],
+  "connections": {
+    "Customer message": {"main": [[{"node": "Normalize input", "type": "main", "index": 0}]]},
+    "Normalize input": {"main": [[{"node": "OrderPilot Agent", "type": "main", "index": 0}]]},
+    "OrderPilot Agent": {"main": [[{"node": "Reply to customer", "type": "main", "index": 0}]]},
+    "Gemini Chat Model": {"ai_languageModel": [[{"node": "OrderPilot Agent", "type": "ai_languageModel", "index": 0}]]},
+    "Chat Memory": {"ai_memory": [[{"node": "OrderPilot Agent", "type": "ai_memory", "index": 0}]]},
+    "find_order": {"ai_tool": [[{"node": "OrderPilot Agent", "type": "ai_tool", "index": 0}]]},
+    "escalate_to_manager": {"ai_tool": [[{"node": "OrderPilot Agent", "type": "ai_tool", "index": 0}]]},
+    "Manual test run": {"main": [[{"node": "Simulate customer message", "type": "main", "index": 0}]]},
+    "Simulate customer message": {"main": [[{"node": "Normalize input", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}
