@@ -1,0 +1,7 @@
+order_id,customer_name,email,date,items,total_eur,status,carrier,tracking,delivery_eta,notes
+NG-10241,Anna Visser,anna.v@mail.example,2026-12-10,Trekking poles Carbon Pro x2,89.90,delivered,DHL,DHL-77612309,2026-12-13,
+NG-10242,Lukas Meyer,lukas.m@mail.example,2026-12-11,Tent Nordic Fjell 2,349.00,in_transit,DPD,DPD-55120987,2026-12-19,
+NG-10243,Sofia Rossi,sofia.r@mail.example,2026-12-12,Hiking boots Alta GTX 42,159.95,processing,,,,awaiting warehouse pick
+NG-10244,Jan Novak,jan.n@mail.example,2026-12-05,Backpack Nordic 65L,189.00,delivered,DHL,DHL-77598811,2026-12-09,customer asked about warranty
+NG-10245,Emma Berg,emma.b@mail.example,2026-12-13,Sleeping bag Polar -15C,219.50,cancelled,,,,payment failed
+NG-10246,Pierre Dubois,pierre.d@mail.example,2026-12-14,Headlamp X400; Gas stove Mini,74.80,in_transit,UPS,1Z999AA10123456784,2026-12-18,gift wrap
